@@ -1,0 +1,225 @@
+{% extends "base.html" %}
+
+{% block title %}Covert Missions // AEGIS Command{% endblock %}
+{% block page_title %}Covert Mission Control{% endblock %}
+{% block page_subtitle %}Plan operations, deploy multi-agent strike squads &amp; record outcomes{% endblock %}
+
+{% block content %}
+<!-- Filter & Action Toolbar -->
+<div class="glass-card p-3 mb-4">
+  <div class="row g-2 align-items-center">
+    <div class="col-md-4">
+      <div class="input-group">
+        <span class="input-group-text"><i class="fa-solid fa-magnifying-glass"></i></span>
+        <input type="text" id="missionSearchInput" class="form-control" placeholder="Search code, mission name, location...">
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <select id="missionStatusFilter" class="form-select">
+        <option value="">All Statuses</option>
+        <option value="Ongoing">Ongoing</option>
+        <option value="Planned">Planned</option>
+        <option value="Completed">Completed</option>
+        <option value="Compromised">Compromised</option>
+        <option value="Aborted">Aborted</option>
+      </select>
+    </div>
+    <div class="col-6 col-md-2">
+      <select id="missionPriorityFilter" class="form-select">
+        <option value="">All Priorities</option>
+        <option value="Critical">Critical</option>
+        <option value="High">High</option>
+        <option value="Medium">Medium</option>
+        <option value="Low">Low</option>
+      </select>
+    </div>
+    <div class="col-md-3 text-md-end">
+      <button id="openAddMissionBtn" class="btn btn-cyber w-100 w-md-auto">
+        <i class="fa-solid fa-plus me-1"></i>Launch New Mission
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Missions Table -->
+<div class="glass-card">
+  <div class="table-responsive">
+    <table class="table table-intel">
+      <thead>
+        <tr>
+          <th>Mission Code</th>
+          <th>Operation &amp; Location</th>
+          <th>Schedule</th>
+          <th>Priority</th>
+          <th>Status</th>
+          <th>Assigned Operatives</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody id="missionsTableBody">
+        <tr><td colspan="7" class="text-center text-secondary py-4">Loading mission dossiers...</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Create / Edit Mission Modal -->
+<div class="modal fade" id="missionFormModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <form id="missionForm" novalidate>
+        <div class="modal-header">
+          <h5 class="modal-title" id="missionModalTitle"><i class="fa-solid fa-crosshairs text-info me-2"></i>Create Mission Dossier</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="missionIdInput">
+          <div class="row g-3">
+            <div class="col-md-4">
+              <label class="form-label" for="missionCode">Mission Code *</label>
+              <input type="text" class="form-control font-mono-code" id="missionCode" required placeholder="OP-NIGHT-OWL">
+            </div>
+            <div class="col-md-8">
+              <label class="form-label" for="missionName">Operation Name *</label>
+              <input type="text" class="form-control" id="missionName" required placeholder="Operation Night Owl">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="missionLocation">Target Location *</label>
+              <input type="text" class="form-control" id="missionLocation" required placeholder="Geneva, Switzerland">
+            </div>
+            <div class="col-md-3">
+              <label class="form-label" for="missionPriority">Priority *</label>
+              <select class="form-select" id="missionPriority" required>
+                <option value="Low">Low</option>
+                <option value="Medium">Medium</option>
+                <option value="High" selected>High</option>
+                <option value="Critical">Critical</option>
+              </select>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label" for="missionStatus">Status *</label>
+              <select class="form-select" id="missionStatus" required>
+                <option value="Planned">Planned</option>
+                <option value="Ongoing">Ongoing</option>
+                <option value="Completed">Completed</option>
+                <option value="Compromised">Compromised</option>
+                <option value="Aborted">Aborted</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="missionStartDate">Start Date *</label>
+              <input type="date" class="form-control" id="missionStartDate" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="missionEndDate">Target End Date</label>
+              <input type="date" class="form-control" id="missionEndDate">
+            </div>
+            <div class="col-12">
+              <label class="form-label" for="missionObjectives">Classified Objectives *</label>
+              <textarea class="form-control" id="missionObjectives" rows="3" required placeholder="Detail infiltration targets, extraction criteria, and rules of engagement..."></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-cyber"><i class="fa-solid fa-floppy-disk me-1"></i>Save Mission</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- View Mission Details Modal -->
+<div class="modal fade" id="missionDetailModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div>
+          <h5 class="modal-title font-display text-info" id="detailMissionTitle">MISSION BRIEFING</h5>
+          <div class="small text-secondary" id="detailMissionMeta">--</div>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="missionDetailBody"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Assign Multiple Agents Modal -->
+<div class="modal fade" id="assignAgentsModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable">
+    <div class="modal-content">
+      <form id="assignAgentsForm">
+        <div class="modal-header">
+          <h5 class="modal-title"><i class="fa-solid fa-users-viewfinder text-info me-2"></i>Assign Operatives: <span id="assignMissionLabel" class="font-mono-code text-info"></span></h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="assignMissionId">
+          <div class="alert alert-info bg-info bg-opacity-10 border-info border-opacity-25 text-info small py-2 mb-3">
+            Select one or multiple agents and specify each operative's tactical role for this mission.
+          </div>
+          <div id="assignAgentsChecklist" class="d-flex flex-column gap-2"></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-cyber"><i class="fa-solid fa-user-check me-1"></i>Confirm Assignments</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Record Mission Status & Outcomes Modal -->
+<div class="modal fade" id="outcomeModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable">
+    <div class="modal-content">
+      <form id="outcomeForm">
+        <div class="modal-header">
+          <h5 class="modal-title"><i class="fa-solid fa-flag-checkered text-success me-2"></i>Update Status &amp; Record Outcomes</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="outcomeMissionId">
+          <div class="row g-3 mb-4">
+            <div class="col-md-4">
+              <label class="form-label">Mission Status *</label>
+              <select class="form-select" id="outcomeStatusSelect" required>
+                <option value="Planned">Planned</option>
+                <option value="Ongoing">Ongoing</option>
+                <option value="Completed">Completed</option>
+                <option value="Compromised">Compromised</option>
+                <option value="Aborted">Aborted</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Overall Outcome *</label>
+              <select class="form-select" id="outcomeDefaultSelect" required>
+                <option value="Pending">Pending</option>
+                <option value="Success">Success</option>
+                <option value="Partial Success">Partial Success</option>
+                <option value="Failed">Failed</option>
+                <option value="Aborted">Aborted</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Completion Date</label>
+              <input type="date" class="form-control" id="outcomeCompletionDate">
+            </div>
+          </div>
+          <h6 class="text-uppercase small text-secondary fw-bold mb-2">Per-Agent Performance &amp; Outcomes</h6>
+          <div id="outcomeAgentsContainer" class="d-flex flex-column gap-2"></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-cyber"><i class="fa-solid fa-check-double me-1"></i>Record Outcome</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/missions.js') }}"></script>
+{% endblock %}

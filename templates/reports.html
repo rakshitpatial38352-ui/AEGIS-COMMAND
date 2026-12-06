@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+
+{% block title %}Intelligence Reports // AEGIS Command{% endblock %}
+{% block page_title %}Intelligence Reports &amp; Informants{% endblock %}
+{% block page_subtitle %}Encrypted field dispatches, informant reliability &amp; mission-linked intel{% endblock %}
+
+{% block content %}
+<div class="glass-card p-3 mb-4">
+  <div class="row g-2 align-items-center">
+    <div class="col-md-4">
+      <div class="input-group">
+        <span class="input-group-text"><i class="fa-solid fa-magnifying-glass"></i></span>
+        <input type="text" id="reportSearchInput" class="form-control" placeholder="Search title, informant, intel text...">
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <select id="reportMissionFilter" class="form-select">
+        <option value="">All Missions</option>
+      </select>
+    </div>
+    <div class="col-6 col-md-2">
+      <select id="reportConfFilter" class="form-select">
+        <option value="">All Levels</option>
+        <option value="Eyes Only">Eyes Only</option>
+        <option value="Top Secret">Top Secret</option>
+        <option value="Secret">Secret</option>
+        <option value="Confidential">Confidential</option>
+      </select>
+    </div>
+    <div class="col-md-3 text-md-end">
+      <button id="openAddReportBtn" class="btn btn-cyber w-100 w-md-auto">
+        <i class="fa-solid fa-file-circle-plus me-1"></i>File Intel Report
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="glass-card">
+  <div class="table-responsive">
+    <table class="table table-intel">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Report Title</th>
+          <th>Linked Mission</th>
+          <th>Informant &amp; Reliability</th>
+          <th>Confidentiality</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody id="reportsTableBody">
+        <tr><td colspan="6" class="text-center text-secondary py-4">Decrypting intelligence dispatches...</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Add / Edit Report Modal -->
+<div class="modal fade" id="reportFormModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <form id="reportForm" novalidate>
+        <div class="modal-header">
+          <h5 class="modal-title" id="reportModalTitle"><i class="fa-solid fa-file-shield text-info me-2"></i>File Intelligence Report</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="reportIdInput">
+          <div class="row g-3">
+            <div class="col-md-8">
+              <label class="form-label">Report Title *</label>
+              <input type="text" class="form-control" id="reportTitle" required placeholder="Concise intelligence headline">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Report Date *</label>
+              <input type="date" class="form-control" id="reportDate" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Linked Mission *</label>
+              <select class="form-select" id="reportMissionSelect" required></select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Confidentiality Level *</label>
+              <select class="form-select" id="reportConfLevel" required>
+                <option value="Confidential">Confidential</option>
+                <option value="Secret" selected>Secret</option>
+                <option value="Top Secret">Top Secret</option>
+                <option value="Eyes Only">Eyes Only</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Informant Name / Alias *</label>
+              <input type="text" class="form-control" id="informantName" required placeholder="Asset NIGHTINGALE">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Informant Contact / Drop *</label>
+              <input type="text" class="form-control" id="informantContact" required placeholder="Dead-Drop #44 / Relay">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Source Reliability *</label>
+              <select class="form-select" id="informantReliability" required>
+                <option value="Unverified">Unverified</option>
+                <option value="Low">Low</option>
+                <option value="Moderate" selected>Moderate</option>
+                <option value="High">High</option>
+                <option value="Confirmed">Confirmed</option>
+              </select>
+            </div>
+            <div class="col-12">
+              <label class="form-label">Intelligence Brief *</label>
+              <textarea class="form-control" id="reportDescription" rows="4" required placeholder="Detailed intelligence findings, coordinates, timings, and verification notes..."></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-cyber"><i class="fa-solid fa-floppy-disk me-1"></i>Save Report</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- View Full Report Modal -->
+<div class="modal fade" id="viewReportModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div>
+          <h5 class="modal-title text-white" id="viewReportTitle">INTELLIGENCE BRIEF</h5>
+          <div class="small text-info font-mono-code" id="viewReportMission"></div>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="viewReportBody"></div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/reports.js') }}"></script>
+{% endblock %}

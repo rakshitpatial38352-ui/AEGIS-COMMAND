@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}Mission History // AEGIS Command{% endblock %}
+{% block page_title %}Mission Outcomes &amp; Assignment History{% endblock %}
+{% block page_subtitle %}Archive of concluded operations, participating agents &amp; performance evaluations{% endblock %}
+
+{% block content %}
+<div class="glass-card p-3 mb-4">
+  <div class="row g-2 align-items-center">
+    <div class="col-md-5">
+      <div class="input-group">
+        <span class="input-group-text"><i class="fa-solid fa-magnifying-glass"></i></span>
+        <input type="text" id="histSearchInput" class="form-control" placeholder="Search mission code, name, agent codename...">
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <select id="histOutcomeFilter" class="form-select">
+        <option value="">All Outcomes</option>
+        <option value="Success">Success</option>
+        <option value="Partial Success">Partial Success</option>
+        <option value="Failed">Failed</option>
+        <option value="Aborted">Aborted</option>
+        <option value="Pending">Pending</option>
+      </select>
+    </div>
+    <div class="col-6 col-md-4">
+      <select id="histAgentFilter" class="form-select">
+        <option value="">All Operatives</option>
+      </select>
+    </div>
+  </div>
+</div>
+
+<!-- Completed Missions Archive -->
+<div class="glass-card mb-4">
+  <div class="p-3 p-md-4 border-bottom border-secondary border-opacity-25">
+    <h5 class="mb-0 fw-semibold text-white"><i class="fa-solid fa-box-archive text-info me-2"></i>Concluded Missions Archive</h5>
+    <div class="small text-secondary">Completed and aborted missions with participating strike operatives</div>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-intel">
+      <thead>
+        <tr>
+          <th>Code</th>
+          <th>Operation &amp; Location</th>
+          <th>Completion Date</th>
+          <th>Status</th>
+          <th>Agents Involved</th>
+          <th>Avg Rating</th>
+        </tr>
+      </thead>
+      <tbody id="completedMissionsBody">
+        <tr><td colspan="6" class="text-center text-secondary py-4">Loading mission archives...</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Detailed Agent Assignment History -->
+<div class="glass-card">
+  <div class="p-3 p-md-4 border-bottom border-secondary border-opacity-25">
+    <h5 class="mb-0 fw-semibold text-white"><i class="fa-solid fa-clock-rotate-left text-danger me-2"></i>Agent Deployment &amp; Performance Ledger</h5>
+    <div class="small text-secondary">Granular per-agent mission roles, outcomes, completion dates &amp; field evaluations</div>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-intel">
+      <thead>
+        <tr>
+          <th>Operative</th>
+          <th>Mission</th>
+          <th>Assigned Role</th>
+          <th>Dates</th>
+          <th>Outcome</th>
+          <th>Rating</th>
+          <th>Evaluation Notes</th>
+        </tr>
+      </thead>
+      <tbody id="agentHistoryBody">
+        <tr><td colspan="7" class="text-center text-secondary py-4">Loading assignment ledger...</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/history.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <defs>
+    <linearGradient id="shieldGrad" x1="15" y1="10" x2="105" y2="110" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#00d4ff"/>
+      <stop offset="55%" stop-color="#2563eb"/>
+      <stop offset="100%" stop-color="#ff2e54"/>
+    </linearGradient>
+    <linearGradient id="innerGrad" x1="60" y1="18" x2="60" y2="104" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0c1933"/>
+      <stop offset="100%" stop-color="#050a14"/>
+    </linearGradient>
+  </defs>
+  <path d="M60 8L104 24V58C104 84 85 103 60 112C35 103 16 84 16 58V24L60 8Z" fill="url(#innerGrad)" stroke="url(#shieldGrad)" stroke-width="3"/>
+  <circle cx="60" cy="56" r="24" stroke="#00d4ff" stroke-opacity="0.35" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <circle cx="60" cy="56" r="14" stroke="#ff2e54" stroke-opacity="0.6" stroke-width="1.5"/>
+  <path d="M60 28V42M60 70V84M32 56H46M74 56H88" stroke="#00d4ff" stroke-width="2" stroke-linecap="round"/>
+  <polygon points="60,44 69,62 60,58 51,62" fill="#ff2e54"/>
+  <circle cx="60" cy="56" r="3" fill="#00d4ff"/>
+</svg>

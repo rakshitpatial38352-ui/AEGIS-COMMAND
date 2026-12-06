@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AEGIS Command // Classified Access Terminal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Orbitron:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+  <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+</head>
+<body class="control-room-bg">
+  <div class="login-page">
+    <div class="glass-card login-card">
+      <div class="classified-banner mb-4">
+        <i class="fa-solid fa-lock me-2"></i>Restricted Intelligence Network // Level 5
+      </div>
+
+      <div class="text-center mb-4">
+        <img src="{{ url_for('static', filename='images/agency-crest.svg') }}" alt="AEGIS Crest" width="72" height="72" class="mb-3">
+        <h1 class="h4 font-display text-white mb-1">AEGIS COMMAND</h1>
+        <p class="small text-secondary mb-0">Secret Agent &amp; Spy Mission Management System</p>
+      </div>
+
+      {% if error %}
+      <div class="alert alert-danger bg-danger bg-opacity-10 border-danger border-opacity-50 text-danger small py-2 mb-3">
+        <i class="fa-solid fa-shield-exclamation me-2"></i>{{ error }}
+      </div>
+      {% endif %}
+
+      <form method="POST" action="{{ url_for('auth.login', next=request.args.get('next', '')) }}" novalidate id="loginForm">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+        <div class="mb-3">
+          <label for="username" class="form-label">Operative Username</label>
+          <div class="input-group">
+            <span class="input-group-text"><i class="fa-solid fa-id-badge"></i></span>
+            <input type="text" class="form-control" id="username" name="username" value="{{ username or '' }}"
+                   placeholder="Enter command username" required autofocus>
+          </div>
+        </div>
+
+        <div class="mb-4">
+          <label for="password" class="form-label">Authorization Passcode</label>
+          <div class="input-group">
+            <span class="input-group-text"><i class="fa-solid fa-key"></i></span>
+            <input type="password" class="form-control" id="password" name="password"
+                   placeholder="Enter encrypted passcode" required>
+            <button class="btn btn-ghost" type="button" id="togglePasswordBtn" aria-label="Toggle Password">
+              <i class="fa-regular fa-eye"></i>
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-cyber w-100 py-2">
+          <i class="fa-solid fa-fingerprint me-2"></i>Authenticate &amp; Enter Control Room
+        </button>
+      </form>
+
+      <div class="mt-4 pt-3 border-top border-secondary border-opacity-25 text-center">
+        <div class="small text-secondary mb-1">Default Director Access (Evaluation):</div>
+        <div class="font-mono-code small text-info">
+          Username: <span class="text-white">director</span> &nbsp;|&nbsp; Pass: <span class="text-white">AegisCommand@2026</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById('togglePasswordBtn').addEventListener('click', function () {
+      const pw = document.getElementById('password');
+      const icon = this.querySelector('i');
+      if (pw.type === 'password') {
+        pw.type = 'text';
+        icon.className = 'fa-regular fa-eye-slash';
+      } else {
+        pw.type = 'password';
+        icon.className = 'fa-regular fa-eye';
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+
+{% block title %}Strike Teams // AEGIS Command{% endblock %}
+{% block page_title %}Strike Teams &amp; Task Forces{% endblock %}
+{% block page_subtitle %}Organize specialized squads, assign team leaders &amp; manage unit rosters{% endblock %}
+
+{% block content %}
+<div class="glass-card p-3 mb-4">
+  <div class="row g-2 align-items-center">
+    <div class="col-md-5">
+      <div class="input-group">
+        <span class="input-group-text"><i class="fa-solid fa-magnifying-glass"></i></span>
+        <input type="text" id="teamSearchInput" class="form-control" placeholder="Search team name, leader, description...">
+      </div>
+    </div>
+    <div class="col-6 col-md-4">
+      <select id="teamStatusFilter" class="form-select">
+        <option value="">All Team Statuses</option>
+        <option value="Active">Active</option>
+        <option value="Standby">Standby</option>
+        <option value="Disbanded">Disbanded</option>
+      </select>
+    </div>
+    <div class="col-6 col-md-3 text-md-end">
+      <button id="openAddTeamBtn" class="btn btn-cyber w-100 w-md-auto">
+        <i class="fa-solid fa-plus me-1"></i>Create Strike Team
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Teams Grid -->
+<div class="row g-3" id="teamsGrid">
+  <div class="col-12 text-center text-secondary py-5">Loading tactical units...</div>
+</div>
+
+<!-- Create / Edit Team Modal -->
+<div class="modal fade" id="teamFormModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <form id="teamForm" novalidate>
+        <div class="modal-header">
+          <h5 class="modal-title" id="teamModalTitle"><i class="fa-solid fa-users-gear text-info me-2"></i>Establish Strike Team</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="teamIdInput">
+          <div class="mb-3">
+            <label class="form-label">Team Name *</label>
+            <input type="text" class="form-control" id="teamName" required placeholder="e.g. Task Force Eclipse">
+          </div>
+          <div class="row g-3 mb-3">
+            <div class="col-md-7">
+              <label class="form-label">Team Leader</label>
+              <select class="form-select" id="teamLeaderSelect">
+                <option value="">-- Unassigned --</option>
+              </select>
+            </div>
+            <div class="col-md-5">
+              <label class="form-label">Status *</label>
+              <select class="form-select" id="teamStatus" required>
+                <option value="Active">Active</option>
+                <option value="Standby">Standby</option>
+                <option value="Disbanded">Disbanded</option>
+              </select>
+            </div>
+          </div>
+          <div class="mb-0">
+            <label class="form-label">Unit Mandate &amp; Description *</label>
+            <textarea class="form-control" id="teamDescription" rows="3" required placeholder="Describe operational specialty and theater of operations..."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-cyber"><i class="fa-solid fa-floppy-disk me-1"></i>Save Team</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Manage Team Members Modal -->
+<div class="modal fade" id="teamMembersModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div>
+          <h5 class="modal-title font-display text-info" id="rosterTeamTitle">TEAM ROSTER</h5>
+          <div class="small text-secondary" id="rosterTeamLeader"></div>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="rosterTeamId">
+        <form id="addTeamMemberForm" class="row g-2 align-items-end mb-4 p-3 rounded-3" style="background: rgba(5,11,24,0.75); border: 1px solid rgba(0,212,255,0.16);">
+          <div class="col-md-5">
+            <label class="form-label">Select Agent *</label>
+            <select id="rosterAgentSelect" class="form-select" required></select>
+          </div>
+          <div class="col-md-5">
+            <label class="form-label">Squad Role *</label>
+            <input type="text" id="rosterMemberRole" class="form-control" value="Field Operative" required placeholder="e.g. Cyber Specialist">
+          </div>
+          <div class="col-md-2">
+            <button type="submit" class="btn btn-cyber w-100"><i class="fa-solid fa-plus me-1"></i>Add</button>
+          </div>
+        </form>
+
+        <h6 class="text-uppercase small text-secondary fw-bold mb-2">Active Unit Roster</h6>
+        <div id="teamMembersList"></div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/teams.js') }}"></script>
+{% endblock %}

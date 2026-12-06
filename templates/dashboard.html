@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+
+{% block title %}Control Dashboard // AEGIS Command{% endblock %}
+{% block page_title %}Control Room Dashboard{% endblock %}
+{% block page_subtitle %}Live operational telemetry, deployments &amp; intelligence feed{% endblock %}
+
+{% block head_extra %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<!-- KPI Grid -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="glass-card kpi-card h-100">
+      <div class="d-flex justify-content-between align-items-start mb-3">
+        <div class="kpi-icon kpi-blue"><i class="fa-solid fa-user-secret"></i></div>
+        <span class="badge-intel badge-active">LIVE</span>
+      </div>
+      <div class="kpi-value" id="kpiActiveAgents">--</div>
+      <div class="kpi-label mt-1">Active Agents</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="glass-card kpi-card h-100">
+      <div class="d-flex justify-content-between align-items-start mb-3">
+        <div class="kpi-icon kpi-cobalt"><i class="fa-solid fa-crosshairs"></i></div>
+        <span class="badge-intel badge-muted">ALL</span>
+      </div>
+      <div class="kpi-value" id="kpiTotalMissions">--</div>
+      <div class="kpi-label mt-1">Total Missions</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="glass-card kpi-card h-100">
+      <div class="d-flex justify-content-between align-items-start mb-3">
+        <div class="kpi-icon kpi-red"><i class="fa-solid fa-satellite-dish"></i></div>
+        <span class="badge-intel badge-danger">OPS</span>
+      </div>
+      <div class="kpi-value" id="kpiOngoingMissions">--</div>
+      <div class="kpi-label mt-1">Ongoing Missions</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="glass-card kpi-card h-100">
+      <div class="d-flex justify-content-between align-items-start mb-3">
+        <div class="kpi-icon kpi-emerald"><i class="fa-solid fa-circle-check"></i></div>
+        <span class="badge-intel badge-active">DONE</span>
+      </div>
+      <div class="kpi-value" id="kpiCompletedMissions">--</div>
+      <div class="kpi-label mt-1">Completed Missions</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="glass-card kpi-card h-100">
+      <div class="d-flex justify-content-between align-items-start mb-3">
+        <div class="kpi-icon kpi-amber"><i class="fa-solid fa-microchip"></i></div>
+        <span class="badge-intel badge-standby">GEAR</span>
+      </div>
+      <div class="kpi-value" id="kpiAvailableEquipment">--</div>
+      <div class="kpi-label mt-1">Available Equipment</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="glass-card kpi-card h-100">
+      <div class="d-flex justify-content-between align-items-start mb-3">
+        <div class="kpi-icon kpi-purple"><i class="fa-solid fa-users-gear"></i></div>
+        <span class="badge-intel badge-planned">UNITS</span>
+      </div>
+      <div class="kpi-value" id="kpiActiveTeams">--</div>
+      <div class="kpi-label mt-1">Active Teams</div>
+    </div>
+  </div>
+</div>
+
+<!-- Charts Row -->
+<div class="row g-3 mb-4">
+  <div class="col-lg-7">
+    <div class="glass-card p-3 p-md-4 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+          <h5 class="mb-0 fw-semibold text-white"><i class="fa-solid fa-chart-line text-info me-2"></i>Mission Activity Timeline</h5>
+          <div class="small text-secondary">Operations launched vs. completed across active quarters</div>
+        </div>
+        <button id="refreshDashboardBtn" class="btn btn-sm btn-ghost"><i class="fa-solid fa-rotate me-1"></i>Sync</button>
+      </div>
+      <div style="height: 270px; position: relative;">
+        <canvas id="missionActivityChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="glass-card p-3 p-md-4 h-100">
+      <div class="mb-3">
+        <h5 class="mb-0 fw-semibold text-white"><i class="fa-solid fa-chart-pie text-danger me-2"></i>Agent Deployment Statistics</h5>
+        <div class="small text-secondary">Current field readiness &amp; operational status distribution</div>
+      </div>
+      <div style="height: 270px; position: relative;">
+        <canvas id="agentStatsChart"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Recent Activity & Latest Reports -->
+<div class="row g-3">
+  <div class="col-xl-7">
+    <div class="glass-card h-100">
+      <div class="p-3 p-md-4 border-bottom border-secondary border-opacity-25 d-flex justify-content-between align-items-center">
+        <div>
+          <h5 class="mb-0 fw-semibold text-white"><i class="fa-solid fa-crosshairs text-info me-2"></i>Recent Mission Activity</h5>
+          <div class="small text-secondary">Latest active, planned, and concluded operations</div>
+        </div>
+        <a href="{{ url_for('pages.missions') }}" class="btn btn-sm btn-ghost">Manage Missions</a>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-intel">
+          <thead>
+            <tr>
+              <th>Code</th>
+              <th>Operation</th>
+              <th>Location</th>
+              <th>Priority</th>
+              <th>Status</th>
+              <th>Agents</th>
+            </tr>
+          </thead>
+          <tbody id="recentMissionsBody">
+            <tr><td colspan="6" class="text-center text-secondary py-4">Loading mission telemetry...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-xl-5">
+    <div class="glass-card h-100">
+      <div class="p-3 p-md-4 border-bottom border-secondary border-opacity-25 d-flex justify-content-between align-items-center">
+        <div>
+          <h5 class="mb-0 fw-semibold text-white"><i class="fa-solid fa-file-shield text-danger me-2"></i>Latest Intelligence Reports</h5>
+          <div class="small text-secondary">Incoming informant dispatches &amp; alerts</div>
+        </div>
+        <a href="{{ url_for('pages.reports') }}" class="btn btn-sm btn-ghost">All Reports</a>
+      </div>
+      <div class="p-3" id="latestReportsList">
+        <div class="text-center text-secondary py-4">Loading encrypted dispatches...</div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

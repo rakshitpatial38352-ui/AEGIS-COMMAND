@@ -1,0 +1,217 @@
+{% extends "base.html" %}
+
+{% block title %}Secret Agents // AEGIS Command{% endblock %}
+{% block page_title %}Secret Agent Registry{% endblock %}
+{% block page_subtitle %}Manage operative dossiers, security clearances &amp; specialized skills{% endblock %}
+
+{% block content %}
+<!-- Toolbar -->
+<div class="glass-card p-3 mb-4">
+  <div class="row g-2 align-items-center">
+    <div class="col-md-4">
+      <div class="input-group">
+        <span class="input-group-text"><i class="fa-solid fa-magnifying-glass"></i></span>
+        <input type="text" id="agentSearchInput" class="form-control" placeholder="Search codename, identity, email...">
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <select id="agentStatusFilter" class="form-select">
+        <option value="">All Statuses</option>
+        <option value="Active">Active</option>
+        <option value="On Mission">On Mission</option>
+        <option value="Standby">Standby</option>
+        <option value="Retired">Retired</option>
+        <option value="MIA">MIA</option>
+      </select>
+    </div>
+    <div class="col-6 col-md-2">
+      <select id="agentClearanceFilter" class="form-select">
+        <option value="">All Clearances</option>
+        <option value="Eyes Only">Eyes Only</option>
+        <option value="Top Secret">Top Secret</option>
+        <option value="Secret">Secret</option>
+        <option value="Confidential">Confidential</option>
+      </select>
+    </div>
+    <div class="col-md-3 text-md-end d-flex gap-2 justify-content-md-end">
+      <button id="openNewSkillBtn" class="btn btn-ghost"><i class="fa-solid fa-bolt me-1"></i>New Skill</button>
+      <button id="openAddAgentBtn" class="btn btn-cyber"><i class="fa-solid fa-user-plus me-1"></i>Recruit Agent</button>
+    </div>
+  </div>
+</div>
+
+<!-- Agents Table -->
+<div class="glass-card">
+  <div class="table-responsive">
+    <table class="table table-intel">
+      <thead>
+        <tr>
+          <th>Codename</th>
+          <th>Real Identity</th>
+          <th>Clearance</th>
+          <th>Status</th>
+          <th>Specializations</th>
+          <th>Missions</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody id="agentsTableBody">
+        <tr><td colspan="7" class="text-center text-secondary py-4">Decrypting operative roster...</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Add/Edit Agent Modal -->
+<div class="modal fade" id="agentFormModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <form id="agentForm" novalidate>
+        <div class="modal-header">
+          <h5 class="modal-title" id="agentModalTitle"><i class="fa-solid fa-user-secret text-info me-2"></i>Recruit New Agent</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="agentIdInput">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label" for="agentCodename">Codename *</label>
+              <input type="text" class="form-control font-mono-code" id="agentCodename" required placeholder="e.g. SHADOW-04">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="agentIdentity">Real Identity *</label>
+              <input type="text" class="form-control" id="agentIdentity" required placeholder="Full legal name">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="agentEmail">Secure Email *</label>
+              <input type="email" class="form-control" id="agentEmail" required placeholder="operative@aegis-intel.org">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="agentContact">Contact / Relay *</label>
+              <input type="text" class="form-control" id="agentContact" required placeholder="+44-20-7946-0112">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label" for="agentClearance">Clearance Level *</label>
+              <select class="form-select" id="agentClearance" required>
+                <option value="Confidential">Confidential</option>
+                <option value="Secret">Secret</option>
+                <option value="Top Secret" selected>Top Secret</option>
+                <option value="Eyes Only">Eyes Only</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label" for="agentStatus">Operational Status *</label>
+              <select class="form-select" id="agentStatus" required>
+                <option value="Active">Active</option>
+                <option value="On Mission">On Mission</option>
+                <option value="Standby">Standby</option>
+                <option value="Retired">Retired</option>
+                <option value="MIA">MIA</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label" for="agentJoiningDate">Joining Date *</label>
+              <input type="date" class="form-control" id="agentJoiningDate" required>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-cyber" id="saveAgentBtn"><i class="fa-solid fa-floppy-disk me-1"></i>Save Operative</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Agent Profile & Skills Drawer/Modal -->
+<div class="modal fade" id="agentProfileModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div>
+          <h5 class="modal-title font-display text-info" id="profileCodename">AGENT DOSSIER</h5>
+          <div class="small text-secondary" id="profileIdentity">--</div>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="agentProfileBody"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Manage Agent Skills Modal -->
+<div class="modal fade" id="agentSkillsModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="fa-solid fa-bolt text-warning me-2"></i>Manage Skills: <span id="skillsModalAgentName" class="text-info font-mono-code"></span></h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="skillsAgentId">
+        <form id="assignSkillForm" class="row g-2 align-items-end mb-4 p-3 rounded-3" style="background: rgba(5,11,24,0.75); border: 1px solid rgba(0,212,255,0.16);">
+          <div class="col-md-4">
+            <label class="form-label">Select Skill *</label>
+            <select id="skillSelect" class="form-select" required></select>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">Proficiency *</label>
+            <select id="skillProficiency" class="form-select" required>
+              <option value="Novice">Novice</option>
+              <option value="Proficient" selected>Proficient</option>
+              <option value="Expert">Expert</option>
+              <option value="Master">Master</option>
+            </select>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">Specialization Note</label>
+            <input type="text" id="skillNotes" class="form-control" placeholder="Optional note">
+          </div>
+          <div class="col-md-2">
+            <button type="submit" class="btn btn-cyber w-100"><i class="fa-solid fa-plus me-1"></i>Assign</button>
+          </div>
+        </form>
+        <h6 class="text-secondary text-uppercase small fw-bold mb-2">Current Agent Specializations</h6>
+        <div id="agentSkillsList"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Create Master Skill Modal -->
+<div class="modal fade" id="newSkillModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <form id="newSkillForm">
+        <div class="modal-header">
+          <h5 class="modal-title"><i class="fa-solid fa-bolt text-info me-2"></i>Register New Tactical Skill</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label">Skill Name *</label>
+            <input type="text" class="form-control" id="newSkillName" required placeholder="e.g. Satellite Telemetry Spoofing">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Category *</label>
+            <input type="text" class="form-control" id="newSkillCategory" required placeholder="Cyber, Tactical, Field Operations...">
+          </div>
+          <div class="mb-0">
+            <label class="form-label">Description *</label>
+            <textarea class="form-control" id="newSkillDesc" rows="3" required placeholder="Describe operational capabilities..."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-cyber">Add Skill</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/agents.js') }}"></script>
+{% endblock %}
