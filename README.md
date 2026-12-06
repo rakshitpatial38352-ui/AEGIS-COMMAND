@@ -1,64 +1,135 @@
-# AEGIS Command — Secret Agent & Spy Mission Management System
+# 🛡️ AEGIS COMMAND
+### Agent Management & Mission Control System
 
-A full-stack confidential intelligence-agency management system built with **Python Flask**, **MySQL 8.0**, **Bootstrap 5**, **Chart.js**, **Font Awesome**, and a dark glassmorphism control-room UI.
+AEGIS COMMAND is a Python Flask-based web application designed to manage agents, teams, missions, equipment, and operational reports through a centralized dashboard.
 
-## Architecture & Project Structure
+## 🚀 Features
 
-```
-secret-agent-management/
-├── app.py                  # Flask application factory & security headers
-├── config.py               # Environment-driven configuration
-├── database.py             # PyMySQL connection & parameterized query helpers
-├── init_db.py              # Automated schema creation & seed script
-├── requirements.txt        # Python dependencies
-├── .env.example            # Environment variable template
+- 🔐 **Authentication:** Secure login interface.
+- 👤 **Agent Management:** Manage agent information.
+- 🎯 **Mission Management:** Organize and track missions.
+- 👥 **Team Management:** Manage teams and members.
+- 🧰 **Equipment Management:** Maintain equipment records.
+- 📊 **Dashboard:** View important operational information.
+- 📄 **Reports:** Access and manage reports.
+- 🗂️ **History:** View previous activities.
+
+## 🛠️ Technologies Used
+
+| Technology | Purpose |
+|---|---|
+| Python | Core programming |
+| Flask | Backend framework |
+| MySQL | Database |
+| PyMySQL | Database connectivity |
+| HTML | Webpage structure |
+| CSS | Styling |
+| JavaScript | Interactive functionality |
+
+## 📁 Project Structure
+
+```text
+AEGIS-COMMAND/
+│
+├── app.py
+├── config.py
+├── database.py
+├── init_db.py
+├── requirements.txt
+├── README.md
+│
 ├── database/
-│   └── schema.sql          # Normalized 10-table MySQL schema + sample data
-├── models/                 # Parameterized SQL data models & input validators
-├── routes/                 # Protected page & REST API blueprints + CSRF checks
-├── templates/              # Jinja2 HTML5 control-room templates
-├── static/                 # Custom dark-navy CSS, Chart.js & fetch JS modules
+│   └── schema.sql
+│
+├── models/
+├── routes/
+├── static/
+│   ├── css/
+│   ├── images/
+│   └── js/
+│
+├── templates/
 └── tests/
-    └── test_app.py         # Automated verification test suite
 ```
 
-## Database Tables (MySQL)
+## ⚙️ Installation & Setup
 
-1. `admin_users` — Authenticated control-room administrators (PBKDF2-SHA256 password hashes)
-2. `agents` — Secret agent codenames, real identities, contact details, clearances, statuses
-3. `skills` — Master catalog of operational & technical skills
-4. `agent_skills` — Many-to-many specialization mapping with proficiency & notes
-5. `missions` — Covert operations, objectives, locations, schedules, priorities & statuses
-6. `mission_assignments` — Multi-agent mission assignments, roles, completion dates, outcomes & ratings
-7. `equipment` — Tactical gadgets, serial numbers, condition, availability & assigned agent
-8. `teams` — Strike teams, designated team leaders & operational status
-9. `team_members` — Many-to-many agent-to-team roster with roles
-10. `intelligence_reports` — Mission-linked intelligence reports, informant details & confidentiality levels
+### 1. Clone the repository
 
-## Quick Start
+```bash
+git clone https://github.com/rakshitpatial38352-ui/AEGIS-COMMAND.git
+```
 
-1. **Configure Environment**
-   Copy `.env.example` to `.env` and set your MySQL password:
-   ```bash
-   copy .env.example .env
-   ```
+### 2. Open the project folder
 
-2. **Install Dependencies**
-   ```bash
-   pip install -r requirements.txt
-   ```
+```bash
+cd AEGIS-COMMAND
+```
 
-3. **Initialize MySQL Database & Sample Data**
-   ```bash
-   python init_db.py
-   ```
+### 3. Create a virtual environment
 
-4. **Run the Application**
-   ```bash
-   python app.py
-   ```
-   Open `http://127.0.0.1:5000` in your browser.
+```bash
+python -m venv venv
+```
 
-   **Default Evaluation Credentials:**
-   - **Username:** `director`
-   - **Password:** `AegisCommand@2026`
+### 4. Activate the environment
+
+Windows:
+
+```bash
+venv\Scripts\activate
+```
+
+### 5. Install dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+### 6. Configure MySQL
+
+Create a `.env` file in the project directory with your database credentials:
+
+```env
+MYSQL_HOST=127.0.0.1
+MYSQL_USER=root
+MYSQL_PASSWORD=your_mysql_password
+MYSQL_DB=secret_agent_db
+```
+
+Do not upload your `.env` file to GitHub.
+
+### 7. Initialize the database
+
+Follow the database setup instructions in `init_db.py` and `database/schema.sql`.
+
+### 8. Run the application
+
+```bash
+python app.py
+```
+
+Open your browser and visit:
+
+```text
+http://127.0.0.1:5000
+```
+
+## 🎯 Project Objective
+
+The main objective of AEGIS COMMAND is to demonstrate how Python, Flask, and MySQL can work together to create a centralized management application with an interactive web interface.
+
+## 👨‍💻 Developer
+
+**Rakshit Patial**
+
+B.Tech – Computer Science & Engineering  
+Shoolini University
+
+## ⭐ Support
+
+If you find this project interesting, consider giving the repository a star!
+
+---
+
+**Built with Python, Flask & MySQL.**
