@@ -424,8 +424,8 @@ def get_dashboard_overview():
 
     mission_monthly = query_all(
         """
-        SELECT DATE_FORMAT(start_date, '%Y-%m') AS month_key,
-               DATE_FORMAT(start_date, '%b %Y') AS month_label,
+        SELECT DATE_FORMAT(start_date, '%%Y-%%m') AS month_key,
+               DATE_FORMAT(start_date, '%%b %%Y') AS month_label,
                COUNT(*) AS total,
                SUM(CASE WHEN status = 'Completed' THEN 1 ELSE 0 END) AS completed,
                SUM(CASE WHEN status = 'Ongoing' THEN 1 ELSE 0 END) AS ongoing
